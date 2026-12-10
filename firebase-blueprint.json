@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with role (Mteja, Suplaya, Staff/Admin), ID verification (NIDA/Voter ID), language preference, and saved garage vehicles.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Optional user email address." },
+        "phone": { "type": "string", "description": "Optional Tanzania/East Africa phone number." },
+        "role": { "type": "string", "enum": ["CUSTOMER", "SUPPLIER", "STAFF_ADMIN"], "description": "Registered account role." },
+        "idDocumentType": { "type": "string", "enum": ["NONE", "NIDA", "VOTER_ID"], "description": "Mandatory NIDA or Voter ID for Supplier and Staff/Admin." },
+        "idNumber": { "type": "string", "description": "Sanitized government ID number." },
+        "companyName": { "type": "string", "description": "Optional customer shop, business, or workshop name." },
+        "customerLocation": { "type": "string", "description": "Optional customer location/address for deliveries." },
+        "preferredPaymentMethod": { "type": "string", "enum": ["CASH", "BANK_TRANSFER", "CARD", "MPESA", "TIGOPESA", "AIRTEL_MONEY", "WHATSAPP_ORDER"], "description": "Customer preferred payment channel." },
+        "selectedVehicle": { "type": "string", "description": "Currently active vehicle model." },
+        "vehicles": { "type": "array", "description": "Bounded list of up to 10 saved customer vehicles." },
+        "language": { "type": "string", "enum": ["SW", "EN"], "description": "Preferred UI language." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "selectedVehicle", "vehicles", "language", "createdAt", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Private customer electronic receipt and order record strictly owned by userId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "orderNumber": { "type": "string", "description": "Human-readable e-receipt/order code." },
+        "itemsSummary": { "type": "string", "description": "Summary of ordered spare parts." },
+        "itemCount": { "type": "integer", "description": "Total number of items ordered." },
+        "subtotalTzs": { "type": "integer", "description": "Subtotal in Tanzanian Shillings." },
+        "discountTzs": { "type": "integer", "description": "Promo discount in Tanzanian Shillings." },
+        "deliveryFeeTzs": { "type": "integer", "description": "Delivery fee in Tanzanian Shillings." },
+        "totalTzs": { "type": "integer", "description": "Grand total in Tanzanian Shillings." },
+        "promoCode": { "type": "string", "description": "Optional applied promo code." },
+        "serviceOption": { "type": "string", "enum": ["IN_SHOP_SERVICE", "PARTS_ONLY_DELIVERY"], "description": "In-shop service or parts delivery." },
+        "paymentCategory": { "type": "string", "enum": ["CASH", "ONLINE_BANK", "ONLINE_MOBILE"], "description": "Payment mode category." },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BANK_TRANSFER", "CARD", "MPESA", "TIGOPESA", "AIRTEL_MONEY", "WHATSAPP_ORDER"], "description": "Chosen payment channel." },
+        "workshopBranch": { "type": "string", "description": "Optional workshop branch for in-shop service." },
+        "deliveryAddress": { "type": "string", "description": "Sanitized delivery address or workshop bay." },
+        "customerPhone": { "type": "string", "description": "Sanitized customer contact phone." },
+        "vehicleModel": { "type": "string", "description": "Selected customer vehicle for fitment check." },
+        "status": { "type": "string", "enum": ["ACCEPTED", "DISPATCHED", "ON_THE_WAY", "RECEIVED"], "description": "Live order tracking stage." },
+        "receiptStatus": { "type": "string", "enum": ["NOT_REQUESTED", "ISSUED"], "description": "Whether the customer has requested and been issued their electronic receipt in the system." },
+        "assignedSupplierName": { "type": "string", "description": "Optional assigned supplier name." },
+        "trackingNote": { "type": "string", "description": "Optional shipment tracking update note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "orderNumber", "itemsSummary", "itemCount", "subtotalTzs", "discountTzs", "deliveryFeeTzs", "totalTzs", "paymentMethod", "deliveryAddress", "customerPhone", "vehicleModel", "status", "createdAt", "updatedAt"]
+    },
+    "SparePartListing": {
+      "title": "SparePartListing",
+      "description": "Public spare part listing & Admin stock updates visible to all users.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string", "description": "Firebase Auth UID of the seller or Admin." },
+        "sellerName": { "type": "string", "description": "Seller display or shop name." },
+        "sellerPhone": { "type": "string", "description": "Sanitized seller contact phone." },
+        "nameEn": { "type": "string", "description": "Part name in English." },
+        "nameSw": { "type": "string", "description": "Part name in Kiswahili." },
+        "partNumber": { "type": "string", "description": "OEM or aftermarket part number." },
+        "category": { "type": "string", "enum": ["BRAKES", "ENGINE", "OIL", "ELECTRICAL", "TIRES", "BODY"], "description": "Spare part category." },
+        "brand": { "type": "string", "description": "OEM vehicle brand." },
+        "condition": { "type": "string", "enum": ["NEW", "USED"], "description": "Part condition." },
+        "priceTzs": { "type": "integer", "description": "Price in TZS." },
+        "stockCount": { "type": "integer", "description": "Available quantity in stock." },
+        "supplierId": { "type": "string", "description": "Linked supplier document ID." },
+        "supplierName": { "type": "string", "description": "Linked supplier display name." },
+        "compatibleVehicle": { "type": "string", "description": "Compatible vehicle model." },
+        "descriptionEn": { "type": "string", "description": "Detailed English description." },
+        "descriptionSw": { "type": "string", "description": "Detailed Kiswahili description." },
+        "photoUri": { "type": "string", "description": "Optional photo URI string." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Marketplace visibility flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["sellerId", "sellerName", "sellerPhone", "nameEn", "nameSw", "partNumber", "category", "brand", "condition", "priceTzs", "compatibleVehicle", "descriptionEn", "descriptionSw", "visibility", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Verified auto spare parts supplier managed by Staff/Admin.",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string", "description": "Staff/Admin UID who added supplier." },
+        "name": { "type": "string", "description": "Supplier name." },
+        "phone": { "type": "string", "description": "Supplier phone/WhatsApp." },
+        "area": { "type": "string", "description": "Supplier physical location." },
+        "specialtyBrands": { "type": "string", "description": "Specialty car brands." },
+        "idDocumentType": { "type": "string", "enum": ["NIDA", "VOTER_ID"], "description": "Verified national ID type." },
+        "idNumber": { "type": "string", "description": "NIDA or Voter ID number." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdByUid", "name", "phone", "area", "idDocumentType", "idNumber", "createdAt", "updatedAt"]
+    },
+    "Shipment": {
+      "title": "Shipment",
+      "description": "End-to-end cargo tracking record from supplier dispatch to customer delivery.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "serviceOption": { "type": "string", "enum": ["IN_SHOP_SERVICE", "PARTS_ONLY_DELIVERY"] },
+        "deliveryAddress": { "type": "string" },
+        "assignedSupplierId": { "type": "string" },
+        "assignedSupplierName": { "type": "string" },
+        "trackingNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACCEPTED", "DISPATCHED", "ON_THE_WAY", "RECEIVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerUid", "customerName", "customerPhone", "orderNumber", "itemsSummary", "serviceOption", "deliveryAddress", "status", "createdAt", "updatedAt"]
+    },
+    "NegotiationThread": {
+      "title": "NegotiationThread",
+      "description": "Live chat & price negotiation thread between buyer and spare parts shop/seller.",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string", "description": "Buyer Firebase Auth UID." },
+        "sellerId": { "type": "string", "description": "Seller UID or partner shop ID." },
+        "participantUids": { "type": "array", "description": "Bounded list of participant UIDs." },
+        "shopName": { "type": "string", "description": "Shop or seller display name." },
+        "shopPhone": { "type": "string", "description": "Shop WhatsApp/contact phone." },
+        "partName": { "type": "string", "description": "Negotiated spare part name." },
+        "partNumber": { "type": "string", "description": "Spare part number." },
+        "listedPriceTzs": { "type": "integer", "description": "Listed price in TZS." },
+        "lastMessage": { "type": "string", "description": "Latest chat snippet." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["buyerId", "sellerId", "participantUids", "shopName", "shopPhone", "partName", "partNumber", "listedPriceTzs", "lastMessage", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a buyer-seller negotiation thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "description": "Sender Firebase Auth UID." },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "senderRole": { "type": "string", "enum": ["BUYER", "SELLER"], "description": "Participant role." },
+        "participantUids": { "type": "array", "description": "Denormalized participant UIDs for flat rule evaluation." },
+        "text": { "type": "string", "description": "Message text." },
+        "offerPriceTzs": { "type": "integer", "description": "Optional negotiated price offer in TZS." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["senderId", "senderName", "senderRole", "participantUids", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private per-user profile, role & ID verification, saved vehicles, and language preference."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Private customer electronic receipts and order records strictly scoped to owner userId."
+    },
+    "/spare_parts/{partId}": {
+      "schema": { "$ref": "#/entities/SparePartListing" },
+      "description": "Public spare parts listings and Admin stock updates visible to all users."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Admin-managed verified auto spare parts suppliers."
+    },
+    "/shipments/{shipmentId}": {
+      "schema": { "$ref": "#/entities/Shipment" },
+      "description": "Cargo tracking records monitored by Admin and scoped customer."
+    },
+    "/negotiations/{chatId}": {
+      "schema": { "$ref": "#/entities/NegotiationThread" },
+      "description": "Live chat & price negotiation rooms queried with array-contains on participantUids."
+    },
+    "/negotiations/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside a negotiation room queried with array-contains on participantUids."
+    }
+  }
+}

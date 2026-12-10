@@ -1,0 +1,6 @@
+{
+  "name": "ASIA AUTO SPARE PARTS",
+  "description": "Bilingual Kiswahili & English automotive spare parts marketplace with vehicle selector, cart, checkout, live order tracking, and seller uploads. Designed & Engineered by MeC TECHNOLOGY.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
